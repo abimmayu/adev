@@ -1,0 +1,16 @@
+{
+  "name": "a-dev",
+  "owner": {
+    "name": "abimmayu"
+  },
+  "metadata": {
+    "description": "Coding skills and agents for Claude Code that work in any language, from first idea to release."
+  },
+  "plugins": [
+    {
+      "name": "a-dev",
+      "source": "./",
+      "description": "Coding skills and agents for Claude Code that work in any language, from first idea to release."
+    }
+  ]
+}

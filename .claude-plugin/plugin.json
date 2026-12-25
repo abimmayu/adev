@@ -1,0 +1,15 @@
+{
+  "name": "a-dev",
+  "version": "0.1.0",
+  "description": "Coding skills and agents for Claude Code that work in any language, from first idea to release.",
+  "author": {
+    "name": "abimmayu",
+    "url": "https://github.com/abimmayu"
+  },
+  "repository": "https://github.com/abimmayu/a-dev",
+  "keywords": [
+    "claude-code",
+    "skills",
+    "agents"
+  ]
+}
