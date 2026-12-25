@@ -23,6 +23,8 @@ jobs:
         run: python3 skills/security-gate/scripts/test_security_gate.py
       - name: Release gate tests
         run: python3 skills/shipping-and-launch/scripts/test_release_gate.py
+      - name: Go-live tests
+        run: python3 skills/go-live/scripts/test_go_live.py
       - name: Secrets in the Git history
         env:
           VERSION: 8.30.1

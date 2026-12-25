@@ -4,7 +4,7 @@
 
 **Coding skills and agents for Claude Code that work in any language, from first idea to release.**
 
-<img alt="skills: 54" src="https://img.shields.io/badge/skills-54-1f6feb"> <img alt="agents: 11" src="https://img.shields.io/badge/agents-11-1f6feb"> <img alt="made for: Claude Code" src="https://img.shields.io/badge/made_for-Claude_Code-d97757"> <img alt="original work: MIT" src="https://img.shields.io/badge/original_work-MIT-2da44e">
+<img alt="skills: 55" src="https://img.shields.io/badge/skills-55-1f6feb"> <img alt="agents: 11" src="https://img.shields.io/badge/agents-11-1f6feb"> <img alt="made for: Claude Code" src="https://img.shields.io/badge/made_for-Claude_Code-d97757"> <img alt="original work: MIT" src="https://img.shields.io/badge/original_work-MIT-2da44e">
 
 [Install](#install) · [How it works](#how-it-works) · [Skills](#skills) · [Agents](#agents) · [For AI agents](#for-ai-agents)
 
@@ -12,7 +12,7 @@
 
 adev gives Claude Code a way of working: plan first, prefer deleting code to adding it, and show evidence before calling anything done.
 
-Most of the skills come from open collections. The workflow, its four gates, `less-code`, `security-gate` and the language routing in `stack-guide` were made for this repository.
+Most of the skills come from open collections. The workflow, its four gates, `less-code`, `security-gate`, `go-live` and the language routing in `stack-guide` were made for this repository.
 
 ## Install
 
@@ -47,14 +47,16 @@ flowchart TD
     finish -->|Gate 4: safe to release| ship([Release])
 ```
 
-Claude has to show evidence at each gate:
+At each gate, Claude shows evidence or tells you what is still open:
 
 | Gate | What it asks for |
 |---|---|
 | 1. Ready to build | Open questions are answered and every step has a check |
 | 2. Fixed everywhere | For a bug, the whole codebase was searched for the same mistake |
 | 3. Works and is secure | The real user flow was run from start to finish, and the change passed the security check |
-| 4. Safe to release | CI is green, the whole app passed the security check, a recent backup exists and the rollback is written down |
+| 4. Safe to release | CI is green, the whole app passed the security check, the main pages are fast enough, a recent backup exists and the rollback is written down |
+
+The gates advise you. If something is open, Claude explains what could go wrong and suggests the quickest fix. If you still want to go on, it does so with as little risk as it can, and records what was left open.
 
 Two rules apply at every step. Claude looks for code to delete before it adds any, and it stops for you only when a decision needs a person, such as money, naming, access or anything destructive.
 
@@ -64,11 +66,18 @@ A [script](skills/shipping-and-launch/scripts/release_gate.py) checks the last g
 
 [`security-gate`](skills/security-gate/SKILL.md) goes through [112 checks](skills/security-gate/references/checklist.md) before code reaches main or production. They cover access, login, input, business logic, secrets, dependencies, production settings, AI features, AI coding tools, mobile apps, operations, and mistakes common in quickly built apps.
 
-- Every item needs evidence or a reason why it does not apply. A missing item blocks the release.
-- Claude lists the settings it cannot see, such as multi-factor login or spending alerts, and waits for you to confirm them.
+- Every item needs evidence or a reason why it does not apply. Nothing is skipped in silence.
+- A second reviewer checks access, login, business logic and private data without seeing the first result, which is sealed before the second review starts. If they disagree, the item stays open.
+- Claude lists the settings it cannot see, such as multi-factor login or spending alerts, and asks you to confirm them.
 - It looks for holes on a test copy with invented data, and never runs attacks on a live system.
 
 It needs `gitleaks`, `osv-scanner` and `semgrep`. It lowers the risk but cannot prove that an app is secure. For a public launch that handles money or personal data, have a person test it too.
+
+### Going live
+
+[`go-live`](skills/go-live/SKILL.md) covers what else a launch needs: [45 checks](skills/go-live/references/checklist.md) on browsers, domain, load, recovery, monitoring, legal pages, and who is on call. A simple page needs fewer checks than an app that handles money. The answer is go, go with conditions, or no-go.
+
+The release gate also reads Lighthouse reports. By default, a page needs a mobile performance score of 90, with LCP up to 2.5 seconds and CLS up to 0.1.
 
 ## Languages
 
@@ -162,7 +171,7 @@ Claude picks a skill when its description fits the task. You can also call one b
 | [`receiving-code-review`](skills/receiving-code-review/SKILL.md) | Checks review feedback before acting on it |
 | [`doubt-driven-development`](skills/doubt-driven-development/SKILL.md) | Has a fresh reviewer challenge important decisions |
 | [`blast-radius`](skills/blast-radius/SKILL.md) | Finds what a change could break outside the diff |
-| [`security-gate`](skills/security-gate/SKILL.md) | Checks every security area before a merge or release, and blocks on open items |
+| [`security-gate`](skills/security-gate/SKILL.md) | Checks every security area before a merge or release, and shows what is still open |
 | [`security-and-hardening`](skills/security-and-hardening/SKILL.md) | Hardens input handling, authentication and data storage |
 
 ### Ship
@@ -173,6 +182,7 @@ Claude picks a skill when its description fits the task. You can also call one b
 | [`using-git-worktrees`](skills/using-git-worktrees/SKILL.md) | Gives a feature its own isolated workspace |
 | [`finishing-a-development-branch`](skills/finishing-a-development-branch/SKILL.md) | Decides how finished work gets merged |
 | [`ci-cd-and-automation`](skills/ci-cd-and-automation/SKILL.md) | Sets up build, test and deployment pipelines |
+| [`go-live`](skills/go-live/SKILL.md) | Decides whether a site or app is ready for the public |
 | [`shipping-and-launch`](skills/shipping-and-launch/SKILL.md) | Prepares a production release, including rollback |
 | [`performance-optimization`](skills/performance-optimization/SKILL.md) | Measures and fixes slow pages, queries and services |
 | [`observability-and-instrumentation`](skills/observability-and-instrumentation/SKILL.md) | Adds logs, metrics, traces and alerts |
@@ -257,6 +267,7 @@ Run these before you commit:
 python3 scripts/check.py
 python3 skills/security-gate/scripts/test_security_gate.py
 python3 skills/shipping-and-launch/scripts/test_release_gate.py
+python3 skills/go-live/scripts/test_go_live.py
 ```
 
 A new third-party skill needs a clear license, a row in CREDITS.md and an entry in this README.

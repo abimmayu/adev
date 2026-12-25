@@ -40,7 +40,7 @@ Items marked ASK often depend on a dashboard you cannot see. Look for evidence i
 | ID | Must be true | How to check |
 |---|---|---|
 | IN1 | Database queries use parameters, never joined strings, including NoSQL filters | Search for raw queries. Send an object where text is expected |
-| IN2 | User text cannot run as HTML or script | Search for raw HTML output. Save a harmless marker and view it |
+| IN2 | User text cannot run as HTML or script (XSS), wherever it appears | Follow "Cross-site scripting" in the safe testing rules, for each type |
 | IN3 | User input never reaches a shell, eval, template engine or unsafe deserializer | Search for those calls |
 | IN4 | File paths from users cannot leave their folder | Try `../` on a local copy |
 | IN5 | Uploads are limited by size and real type, get a new name, are stored outside the web root, and cannot run | Upload a small text file renamed to an image |

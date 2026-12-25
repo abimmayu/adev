@@ -1,6 +1,6 @@
 ---
 name: start-here
-description: The main adev workflow, from idea to release, with four gates that must pass. Use at the start of any feature, fix, refactor or release, and when unsure which skill to use or two skills overlap.
+description: The main adev workflow, from idea to release, with four gates that show what is still open. Use at the start of any feature, fix, refactor or release, and when unsure which skill to use or two skills overlap.
 ---
 
 # Start here
@@ -26,13 +26,24 @@ Two rules apply at every step:
 | **Gate 3** | **Really works, and is secure** | |
 | 6. Finish | Commit, open the pull request | `finishing-a-development-branch` |
 | **Gate 4** | **Safe to release** (deploys only) | |
-| 7. Release | Deploy, then watch it | `shipping-and-launch`, `observability-and-instrumentation` |
+| 7. Release | Deploy, then watch it | `go-live` for a first launch or major release, `shipping-and-launch`, `observability-and-instrumentation` |
 
 A bug starts with `systematic-debugging` and joins at step 4.
 
 ## Gates
 
 A gate passes on evidence from this session, not on belief. If an item does not apply, say why.
+
+### When a gate does not pass
+
+Gates inform the user. They do not lock them out.
+
+1. Say what is open, most serious first. For each, give what could happen, in plain words, and the quickest fix.
+2. Recommend whether to go on.
+3. If the user still wants to go on after hearing this, that is their decision. Use your judgement for the rest: which quick fixes to do first, how to limit the damage, what to watch, and what to come back to. Do not ask the same question again.
+4. Record what was left open, and never report the gate as passed.
+
+Asking to deploy is not yet a decision to accept a problem the user has not heard about. If the project's own pipeline or rules block the release, do not work around them.
 
 ### Gate 1: ready to build
 
@@ -67,11 +78,13 @@ Nothing can drive the app yet: use `create-verification-skill`. A button does no
 
 - [ ] CI is green on the exact commit being released
 - [ ] `security-gate` passed for the whole app on this commit, and the user confirmed the settings you cannot see
+- [ ] The main pages pass the Lighthouse limits, if there are web pages
+- [ ] For a first launch or major release, `go-live` answered go, or go with conditions the user accepted
 - [ ] A recent backup exists, if the release can touch data
 - [ ] The rollback steps are written down
 - [ ] A human has approved this release
 
-Run the release gate script described in `shipping-and-launch`. If it fails, do not deploy.
+Run the release gate script described in `shipping-and-launch`. If it fails, tell the user what is open before anything is deployed.
 
 ## Delegating
 
@@ -92,6 +105,7 @@ Run the release gate script described in `shipping-and-launch`. If it fails, do 
 | Making existing code easier to read | `code-simplification` | `less-code` alone |
 | The root cause of a bug is unknown | `systematic-debugging` | `debugging-and-error-recovery` |
 | The change depends on language-specific behaviour | the `stack-reviewer` agent with `stack-guide` | `code-review-and-quality` alone |
+| Asking whether a site is ready for the public | `go-live` | `shipping-and-launch` alone |
 | Checking whether an app is safe to merge or launch | `security-gate` | `security-and-hardening`, which explains how to build and fix |
 | You are the one reviewing a diff | `code-review-and-quality` | `requesting-code-review` |
 

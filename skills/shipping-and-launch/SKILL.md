@@ -19,11 +19,12 @@ Ship with confidence. The goal is not just to deploy — it's to deploy safely, 
 
 ## Release Gate
 
-Run this before every production deploy. It exits with an error if something is missing. **If it fails, do not deploy.**
+Run this before every production deploy. It exits with an error if something is missing. **If it fails, tell the user what is open and what could happen before you deploy.** The decision is theirs.
 
 ```bash
 python3 scripts/release_gate.py \
-  --security-review security-review.local.md --build-dir dist \
+  --security-review security-review.local.md --second-review security-second.local.md \
+  --build-dir dist --lighthouse lh1.json lh2.json lh3.json \
   --backup /backups/db-latest.dump --max-age-hours 24 \
   --rollback "docs/runbooks/rollback.md"
 ```
@@ -33,12 +34,21 @@ Call the script by its absolute path in this skill's folder, from the project yo
 - **Commit:** no uncommitted changes, and the commit is on the remote.
 - **CI:** every check on this exact commit is green, and at least one ran. It reads GitHub through `gh`. For other CI systems, pass `--ci-check "<command>"`.
 - **Security:** the scan is clean and every item in the `security-gate` checklist is settled for this commit. Run that skill first.
+- **Speed:** for each page, the median of at least 3 mobile Lighthouse runs from the last 24 hours scores 90 or more, with LCP up to 2.5 s and CLS up to 0.1. Test the production build of the main pages, on staging or locally:
+
+  ```bash
+  npx lighthouse https://staging.example.com --only-categories=performance --output=json --output-path=lh1.json --chrome-flags="--headless=new"
+  ```
+
+  A heavy project can set `--min-performance` with a `--speed-reason` the user agreed to. If there is no web page, pass `--no-web-page "<reason>"`. Lab scores are not real users, so watch field data after the release.
 - **Backup:** the file exists, is not empty and is recent. For a remote backup, pass `--backup-check "<command>"`. If no data can change, pass `--no-data-change "<reason>"`.
 - **Rollback:** the steps, or the file that holds them.
 
 Never point `--ci-check` or `--backup-check` at a command that always succeeds. The script cannot tell whether a backup restores. Test a restore separately.
 
-To enforce the gate, make it the first step of the deploy script or pipeline.
+Before a first launch or a major release, run `go-live` too.
+
+The gate only advises by default. To make it block releases, make it the first step of the deploy script or pipeline.
 
 ## The Pre-Launch Checklist
 

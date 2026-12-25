@@ -18,6 +18,23 @@ The goal is to prove a hole exists with the least effect possible, then close it
 - A few tries over a rate limit, to see that it starts
 - Expired, altered or missing tokens
 
+## Cross-site scripting
+
+Check each type. One safe page says nothing about the others.
+
+| Type | Where it hides | Harmless test |
+|---|---|---|
+| Stored | Names, comments, addresses and file names, shown later to others, above all to admins | Save `<b>test-123</b>`, then open every page, email and export that shows it |
+| Reflected | Search words, error messages and form values taken from the URL | Put the marker in the address |
+| In the browser | Scripts that write `location`, messages or stored values into the page | Search for `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `dangerouslySetInnerHTML`, `v-html`, `{@html}` and `bypassSecurityTrust` |
+| Attributes | Values inside a tag | Try `" data-test="123` and look for a new attribute |
+| Links | Profile, website and redirect addresses | Save `javascript:void(0)` as a link. It must be refused |
+| Rich content | Markdown, editors, SVG uploads and AI answers | Send the marker through each one |
+
+It passes when the marker appears as plain text and the page source shows it escaped. Bold text, a new attribute or a working `javascript:` link is a hole.
+
+Fix it where the text is shown, with the escaping of the framework. Use a maintained sanitizer when HTML is really needed. Add a content security policy as a second line of defence.
+
 ## Production
 
 Without permission for the exact action, only read the code and config. With permission, make single, ordinary, read-only requests, such as reading the response headers of a public page.

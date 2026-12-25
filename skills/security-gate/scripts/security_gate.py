@@ -11,6 +11,7 @@ MANIFEST = re.compile(
     r"(^|/)(package\.json|requirements.*\.txt|pyproject\.toml|Pipfile|Cargo\.toml|go\.mod|composer\.json"
     r"|Gemfile|pubspec\.yaml|pom\.xml|build\.gradle(\.kts)?|.*\.csproj)$")
 HIGH = 7.0
+SECOND = ("AC", "AU", "BL", "SE")
 
 
 def run(*cmd):
@@ -108,51 +109,125 @@ def check_build(folder):
     return gitleaks("dir", folder)
 
 
-def check_review(path):
+def read_rows(text):
+    rows, repeated = {}, []
+    for name, status, proof in re.findall(r"^\|\s*([A-Z]{2}\d+)\s*\|\s*([^|]*?)\s*\|\s*(.*?)\s*\|?\s*$", text, re.M):
+        if name in rows:
+            repeated.append(f"{name} listed twice")
+        rows[name] = (status, proof)
+    return rows, repeated
+
+
+def problem(status, proof):
+    if status in ("PASS", "N/A"):
+        return None if len(proof) >= 8 else "has no evidence"
+    if status == "CONFIRMED":
+        return None if re.match(r"by [^:]+: ?\S", proof) else "does not say who confirmed it"
+    if status == "ACCEPTED":
+        until = re.match(r"by .+ until (\d{4}-\d\d-\d\d): ?\S", proof)
+        try:
+            if until and datetime.date.fromisoformat(until[1]) >= datetime.date.today():
+                return None
+        except ValueError:
+            pass
+        return "acceptance is incomplete or expired"
+    return status or "missing"
+
+
+def read_review(path):
     try:
         text = pathlib.Path(path).read_text()
     except OSError as err:
-        return False, str(err)
+        return None, str(err)
     if run("git", "status", "--porcelain", "--untracked-files=no")[1]:
-        return False, "uncommitted changes were not reviewed"
+        return None, "uncommitted changes were not reviewed"
     head = run("git", "rev-parse", "HEAD")[1].strip()
     commit = re.search(r"^Commit:\s*([0-9a-f]{40})\s*$", text, re.M)
     if not commit or commit[1] != head:
-        return False, f"the review is not for this commit ({head[:12]})"
-    ids = re.findall(r"^\| ([A-Z]{2}\d+) \|", CHECKLIST.read_text(), re.M)
-    rows, problems = {}, []
-    for name, status, proof in re.findall(r"^\|\s*([A-Z]{2}\d+)\s*\|\s*([^|]*?)\s*\|\s*(.*?)\s*\|?\s*$", text, re.M):
-        if name in rows:
-            problems.append(f"{name} listed twice")
-        rows[name] = (status, proof)
-    for name in ids:
-        status, proof = rows.get(name, ("missing", ""))
-        if status in ("PASS", "N/A"):
-            if len(proof) < 8:
-                problems.append(f"{name} has no evidence")
-        elif status == "CONFIRMED":
-            if not re.match(r"by [^:]+: ?\S", proof):
-                problems.append(f"{name} does not say who confirmed it")
-        elif status == "ACCEPTED":
-            until = re.match(r"by .+ until (\d{4}-\d\d-\d\d): ?\S", proof)
-            try:
-                valid = until and datetime.date.fromisoformat(until[1]) >= datetime.date.today()
-            except ValueError:
-                valid = False
-            if not valid:
-                problems.append(f"{name} acceptance is incomplete or expired")
-        else:
-            problems.append(f"{name} {status or 'missing'}")
+        return None, f"the review is not for this commit ({head[:12]})"
+    return read_rows(text), ""
+
+
+def verdict(problems, settled):
     if problems:
         return False, f"{len(problems)} open: " + ", ".join(problems[:20]) + (" ..." if len(problems) > 20 else "")
-    return True, f"all {len(ids)} items settled"
+    return True, settled
+
+
+def check_review(path, ids):
+    found, err = read_review(path)
+    if not found:
+        return False, err
+    rows, problems = found
+    for name in ids:
+        issue = problem(*rows.get(name, ("missing", "")))
+        if issue:
+            problems.append(f"{name} {issue}")
+    return verdict(problems, f"all {len(ids)} items settled")
+
+
+def sealed_path(path):
+    return pathlib.Path(path).with_name("sealed-" + pathlib.Path(path).name)
+
+
+def seal(path, second_path, ids):
+    """Fix the first result before the second reviewer starts, so neither can copy the other."""
+    found, err = read_review(path)
+    if not found:
+        return False, err
+    missing = [i for i in ids if not found[0].get(i, ("", ""))[0]]
+    if missing:
+        return False, "finish the first review before sealing it: " + few(missing)
+    if read_review(second_path)[0]:
+        return False, "the second review for this commit already exists, so the first one is not independent"
+    sealed_path(path).write_text(pathlib.Path(path).read_text())
+    return True, "sealed, now start the second reviewer"
+
+
+def check_second(path, first_path, ids):
+    """A fresh reviewer must reach the same result on the riskiest areas."""
+    if not path:
+        return False, "no second review given, see the skill"
+    first, err = read_review(first_path)
+    second, err2 = read_review(path)
+    sealed, err3 = read_review(sealed_path(first_path))
+    if not first or not second:
+        return False, err or err2
+    if not sealed:
+        return False, f"the first review was not sealed before the second one: {err3}"
+    if sealed_path(first_path).stat().st_mtime_ns >= pathlib.Path(path).stat().st_mtime_ns:
+        return False, "the second review is older than the sealed first one"
+    rows, problems = second
+    ids = [i for i in ids if i[:2] in SECOND]
+    for name in ids:
+        status, proof = rows.get(name, ("missing", ""))
+        decided = first[0].get(name, ("", ""))[0]
+        if status in ("ASK", "FAIL") and status == decided:
+            continue  # both agree that it is open, and the first review already reports it
+        if status == "ASK" and decided in ("CONFIRMED", "ACCEPTED") or status == "FAIL" and decided == "ACCEPTED":
+            continue
+        settled = status in ("PASS", "N/A") and decided not in ("FAIL", "ASK")
+        issue = problem(status, proof) if settled else f"{status} but the first review says {decided or 'nothing'}"
+        if issue:
+            problems.append(f"{name} {issue}")
+    changed = sum(sealed[0].get(i, ("",))[0] != first[0].get(i, ("",))[0] for i in ids)
+    return verdict(problems, f"agrees on {len(ids)} items, {changed} changed in the first review since it was sealed")
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--build-dir", help="folder with the files that users download")
     p.add_argument("--review", help="finished checklist, see the skill")
+    p.add_argument("--second-review", help="result of the independent reviewer, needed with --review")
+    p.add_argument("--seal", action="store_true", help="fix the first review before the second reviewer starts")
     a = p.parse_args()
+    ids = re.findall(r"^\| ([A-Z]{2}\d+) \|", CHECKLIST.read_text(), re.M)
+    if a.seal:
+        if not a.review or not a.second_review:
+            p.error("--seal needs --review and --second-review")
+        ok, note = seal(a.review, a.second_review, ids)
+        print(f"{'PASS' if ok else 'FAIL'}  seal: {note}")
+        return 0 if ok else 1
     files = tracked()
     checks = {
         "secrets": check_secrets(),
@@ -163,11 +238,12 @@ def main():
     if a.build_dir:
         checks["build"] = check_build(a.build_dir)
     if a.review:
-        checks["review"] = check_review(a.review)
+        checks["review"] = check_review(a.review, ids)
+        checks["second"] = check_second(a.second_review, a.review, ids)
     for name, (ok, note) in checks.items():
         print(f"{'PASS' if ok else 'FAIL'}  {name}: {note}")
     if not all(ok for ok, _ in checks.values()):
-        print("\nDo not merge or deploy.")
+        print("\nNot ready. Tell the user what is open before you merge or deploy.")
         return 1
     print("\nSecurity gate passed." if a.review else "\nScan passed. The checklist was not checked.")
     return 0

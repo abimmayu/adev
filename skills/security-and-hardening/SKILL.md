@@ -200,7 +200,7 @@ Before sign-off, walk `references/shared/security-checklist.md`: it covers authe
 
 ## Verification
 
-Before a merge or deploy, run `security-gate`. It covers more areas than the list below and blocks on open items.
+Before a merge or deploy, run `security-gate`. It covers more areas than the list below and shows what is still open.
 
 After implementing security-relevant code:
 

@@ -1,4 +1,4 @@
-import os, pathlib, re, subprocess, sys, tempfile, unittest
+import datetime, json, os, pathlib, re, subprocess, sys, tempfile, unittest
 
 GATE = pathlib.Path(__file__).with_name("release_gate.py")
 CHECKLIST = GATE.parent.parent.parent / "security-gate" / "references" / "checklist.md"
@@ -39,9 +39,22 @@ class ReleaseGate(unittest.TestCase):
     def security(self):
         sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.repo, capture_output=True, text=True).stdout
         ids = re.findall(r"^\| ([A-Z]{2}\d+) \|", CHECKLIST.read_text(), re.M)
-        path = self.dir / "review.md"
-        path.write_text(f"Commit: {sha}\n" + "".join(f"| {i} | PASS | tests/x.py line 1 |\n" for i in ids))
-        return ["--security-review", str(path)]
+        paths = []
+        for name, proof in (("sealed-review.md", "tests/x.py line 1"), ("review.md", "tests/x.py line 1"), ("second.md", "read app/y.py line 2")):
+            paths.append(self.dir / name)
+            paths[-1].write_text(f"Commit: {sha}\n" + "".join(f"| {i} | PASS | {proof} |\n" for i in ids))
+        return ["--security-review", str(paths[1]), "--second-review", str(paths[2]), "--no-web-page", "an API"]
+
+    def reports(self, scores, lcp=2000, cls=0.05, form="mobile", age=0):
+        paths = []
+        for i, score in enumerate(scores):
+            when = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=age, seconds=i)
+            report = {"fetchTime": when.isoformat(), "finalDisplayedUrl": "http://x/", "configSettings": {"formFactor": form},
+                      "categories": {"performance": {"score": score}},
+                      "audits": {"largest-contentful-paint": {"numericValue": lcp}, "cumulative-layout-shift": {"numericValue": cls}}}
+            paths.append(self.dir / f"lh{i}.json")
+            paths[-1].write_text(json.dumps(report))
+        return [*self.good()[:4], *self.good()[6:], "--lighthouse", *map(str, paths)]
 
     def good(self):
         return [*self.security(), "--backup", str(self.backup), "--rollback", "redeploy previous tag"]
@@ -67,11 +80,19 @@ class ReleaseGate(unittest.TestCase):
         self.assert_fails("backup", self.gate(*self.good()))
 
     def test_security_review_missing_or_open(self):
-        self.assert_fails("security", self.gate(*self.good()[2:]))
+        self.assert_fails("security", self.gate(*self.good()[4:]))
         args = self.good()
         review = pathlib.Path(args[1])
         review.write_text(review.read_text().replace("| AC1 | PASS", "| AC1 | ASK"))
         self.assert_fails("security", self.gate(*args))
+
+    def test_speed(self):
+        self.assertEqual(self.gate(*self.reports([0.7, 0.92, 0.95]))[0], 0)
+        self.assertEqual(self.gate(*self.reports([0.6] * 3), "--min-performance", "55", "--speed-reason", "heavy charts")[0], 0)
+        for args in (self.reports([0.99, 0.8, 0.8]), self.reports([0.99] * 2), self.reports([0.99] * 3, lcp=2600), self.reports([0.99] * 3, cls=0.2),
+                     self.reports([0.99] * 3, form="desktop"), self.reports([0.99] * 3, age=30), self.reports([None] * 3),
+                     [*self.reports([0.6] * 3), "--min-performance", "55"], [*self.good()[:4], *self.good()[6:]]):
+            self.assert_fails("speed", self.gate(*args))
 
     def test_rollback_missing(self):
         self.assert_fails("rollback", self.gate(*self.security(), "--backup", str(self.backup)))

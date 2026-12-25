@@ -31,5 +31,5 @@ The checklist in `security-gate` was compared with public lists by [boxed-dev](h
 
 ## Original work
 
-- Skills: `start-here`, `less-code`, `security-gate`, and the routing and fallback parts of `stack-guide`
+- Skills: `start-here`, `less-code`, `security-gate`, `go-live`, and the routing and fallback parts of `stack-guide`
 - Agents: `worker`, `senior-worker`, `researcher`, `planner`, `stack-reviewer`
