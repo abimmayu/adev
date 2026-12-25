@@ -4,7 +4,7 @@
 
 **Coding skills and agents for Claude Code that work in any language, from first idea to release.**
 
-<img alt="skills: 53" src="https://img.shields.io/badge/skills-53-1f6feb"> <img alt="agents: 11" src="https://img.shields.io/badge/agents-11-1f6feb"> <img alt="made for: Claude Code" src="https://img.shields.io/badge/made_for-Claude_Code-d97757"> <img alt="original work: MIT" src="https://img.shields.io/badge/original_work-MIT-2da44e">
+<img alt="skills: 54" src="https://img.shields.io/badge/skills-54-1f6feb"> <img alt="agents: 11" src="https://img.shields.io/badge/agents-11-1f6feb"> <img alt="made for: Claude Code" src="https://img.shields.io/badge/made_for-Claude_Code-d97757"> <img alt="original work: MIT" src="https://img.shields.io/badge/original_work-MIT-2da44e">
 
 [Install](#install) · [How it works](#how-it-works) · [Skills](#skills) · [Agents](#agents) · [For AI agents](#for-ai-agents)
 
@@ -12,7 +12,7 @@
 
 adev gives Claude Code a way of working: plan first, prefer deleting code to adding it, and show evidence before calling anything done.
 
-Most of the skills come from open collections. The workflow, its four gates, `less-code` and the language routing in `stack-guide` were made for this repository.
+Most of the skills come from open collections. The workflow, its four gates, `less-code`, `security-gate` and the language routing in `stack-guide` were made for this repository.
 
 ## Install
 
@@ -43,7 +43,7 @@ flowchart TD
     plan -->|Gate 1: ready to build| build[Build and test]
     cause --> build
     build -->|Gate 2: fixed everywhere| review[Review]
-    review -->|Gate 3: really works| finish[Commit and open a PR]
+    review -->|Gate 3: works and is secure| finish[Commit and open a PR]
     finish -->|Gate 4: safe to release| ship([Release])
 ```
 
@@ -53,12 +53,22 @@ Claude has to show evidence at each gate:
 |---|---|
 | 1. Ready to build | Open questions are answered and every step has a check |
 | 2. Fixed everywhere | For a bug, the whole codebase was searched for the same mistake |
-| 3. Really works | The real user flow was run from start to finish |
-| 4. Safe to release | CI is green, a recent backup exists and the rollback is written down |
+| 3. Works and is secure | The real user flow was run from start to finish, and the change passed the security check |
+| 4. Safe to release | CI is green, the whole app passed the security check, a recent backup exists and the rollback is written down |
 
 Two rules apply at every step. Claude looks for code to delete before it adds any, and it stops for you only when a decision needs a person, such as money, naming, access or anything destructive.
 
 A [script](skills/shipping-and-launch/scripts/release_gate.py) checks the last gate. To enforce it, make the script the first step of your deployment. It cannot tell whether a backup restores, so test that separately.
+
+### Security
+
+[`security-gate`](skills/security-gate/SKILL.md) goes through [112 checks](skills/security-gate/references/checklist.md) before code reaches main or production. They cover access, login, input, business logic, secrets, dependencies, production settings, AI features, AI coding tools, mobile apps, operations, and mistakes common in quickly built apps.
+
+- Every item needs evidence or a reason why it does not apply. A missing item blocks the release.
+- Claude lists the settings it cannot see, such as multi-factor login or spending alerts, and waits for you to confirm them.
+- It looks for holes on a test copy with invented data, and never runs attacks on a live system.
+
+It needs `gitleaks`, `osv-scanner` and `semgrep`. It lowers the risk but cannot prove that an app is secure. For a public launch that handles money or personal data, have a person test it too.
 
 ## Languages
 
@@ -152,6 +162,7 @@ Claude picks a skill when its description fits the task. You can also call one b
 | [`receiving-code-review`](skills/receiving-code-review/SKILL.md) | Checks review feedback before acting on it |
 | [`doubt-driven-development`](skills/doubt-driven-development/SKILL.md) | Has a fresh reviewer challenge important decisions |
 | [`blast-radius`](skills/blast-radius/SKILL.md) | Finds what a change could break outside the diff |
+| [`security-gate`](skills/security-gate/SKILL.md) | Checks every security area before a merge or release, and blocks on open items |
 | [`security-and-hardening`](skills/security-and-hardening/SKILL.md) | Hardens input handling, authentication and data storage |
 
 ### Ship
@@ -240,10 +251,12 @@ licenses/                license texts of the original projects
 
 ## Changing something
 
-Run the check before you commit:
+Run these before you commit:
 
 ```bash
 python3 scripts/check.py
+python3 skills/security-gate/scripts/test_security_gate.py
+python3 skills/shipping-and-launch/scripts/test_release_gate.py
 ```
 
 A new third-party skill needs a clear license, a row in CREDITS.md and an entry in this README.

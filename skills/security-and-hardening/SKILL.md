@@ -200,6 +200,8 @@ Before sign-off, walk `references/shared/security-checklist.md`: it covers authe
 
 ## Verification
 
+Before a merge or deploy, run `security-gate`. It covers more areas than the list below and blocks on open items.
+
 After implementing security-relevant code:
 
 - [ ] The native audit has no unmitigated reachable critical/high findings; CI preserves the authoritative lockfile and blocks unreviewed dependency scripts

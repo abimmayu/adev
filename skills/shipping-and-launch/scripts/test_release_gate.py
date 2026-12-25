@@ -1,6 +1,7 @@
-import os, pathlib, subprocess, sys, tempfile, unittest
+import os, pathlib, re, subprocess, sys, tempfile, unittest
 
 GATE = pathlib.Path(__file__).with_name("release_gate.py")
+CHECKLIST = GATE.parent.parent.parent / "security-gate" / "references" / "checklist.md"
 FAKE_GH = """#!/bin/sh
 case "$*" in *check-runs*) printf "$RUNS";; esac
 """
@@ -16,6 +17,10 @@ class ReleaseGate(unittest.TestCase):
         gh = self.dir / "bin" / "gh"
         gh.write_text(FAKE_GH)
         gh.chmod(0o755)
+        for tool, out in (("gitleaks", "[]"), ("osv-scanner", '{"results": []}'), ("semgrep", '{"results": []}')):
+            path = self.dir / "bin" / tool
+            path.write_text(f"#!/bin/sh\necho '{out}'\n")
+            path.chmod(0o755)
         self.backup = self.dir / "db.dump"
         self.backup.write_text("data")
         self.git("init", "-q", "--bare", str(self.dir / "remote"), cwd=self.dir)
@@ -31,8 +36,15 @@ class ReleaseGate(unittest.TestCase):
         p = subprocess.run([sys.executable, str(GATE), *args], cwd=self.repo, env=env, capture_output=True, text=True)
         return p.returncode, p.stdout
 
+    def security(self):
+        sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.repo, capture_output=True, text=True).stdout
+        ids = re.findall(r"^\| ([A-Z]{2}\d+) \|", CHECKLIST.read_text(), re.M)
+        path = self.dir / "review.md"
+        path.write_text(f"Commit: {sha}\n" + "".join(f"| {i} | PASS | tests/x.py line 1 |\n" for i in ids))
+        return ["--security-review", str(path)]
+
     def good(self):
-        return ["--backup", str(self.backup), "--rollback", "redeploy previous tag"]
+        return [*self.security(), "--backup", str(self.backup), "--rollback", "redeploy previous tag"]
 
     def assert_fails(self, name, result):
         self.assertEqual(result[0], 1, result[1])
@@ -48,14 +60,21 @@ class ReleaseGate(unittest.TestCase):
                 self.assert_fails("ci", self.gate(*self.good(), runs=runs))
 
     def test_backup_missing_empty_or_old(self):
-        self.assert_fails("backup", self.gate("--rollback", "x"))
+        self.assert_fails("backup", self.gate(*self.security(), "--rollback", "x"))
         os.utime(self.backup, (0, 0))
         self.assert_fails("backup", self.gate(*self.good()))
         self.backup.write_text("")
         self.assert_fails("backup", self.gate(*self.good()))
 
+    def test_security_review_missing_or_open(self):
+        self.assert_fails("security", self.gate(*self.good()[2:]))
+        args = self.good()
+        review = pathlib.Path(args[1])
+        review.write_text(review.read_text().replace("| AC1 | PASS", "| AC1 | ASK"))
+        self.assert_fails("security", self.gate(*args))
+
     def test_rollback_missing(self):
-        self.assert_fails("rollback", self.gate("--backup", str(self.backup)))
+        self.assert_fails("rollback", self.gate(*self.security(), "--backup", str(self.backup)))
 
     def test_commit_dirty_or_unpushed(self):
         (self.repo / "f").write_text("x")

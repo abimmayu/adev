@@ -23,6 +23,7 @@ Run this before every production deploy. It exits with an error if something is 
 
 ```bash
 python3 scripts/release_gate.py \
+  --security-review security-review.local.md --build-dir dist \
   --backup /backups/db-latest.dump --max-age-hours 24 \
   --rollback "docs/runbooks/rollback.md"
 ```
@@ -31,6 +32,7 @@ Call the script by its absolute path in this skill's folder, from the project yo
 
 - **Commit:** no uncommitted changes, and the commit is on the remote.
 - **CI:** every check on this exact commit is green, and at least one ran. It reads GitHub through `gh`. For other CI systems, pass `--ci-check "<command>"`.
+- **Security:** the scan is clean and every item in the `security-gate` checklist is settled for this commit. Run that skill first.
 - **Backup:** the file exists, is not empty and is recent. For a remote backup, pass `--backup-check "<command>"`. If no data can change, pass `--no-data-change "<reason>"`.
 - **Rollback:** the steps, or the file that holds them.
 

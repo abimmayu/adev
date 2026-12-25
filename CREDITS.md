@@ -27,7 +27,9 @@ Most of this collection was written by other people. Thank you to all of them. L
 
 `less-code` builds on ideas from pstack's laziness and subtraction principles, ponytail, Martin Fowler's *Refactoring*, Robert C. Martin's *Clean Architecture*, and Sandi Metz on wrong abstractions. The text is original.
 
+The checklist in `security-gate` was compared with public lists by [boxed-dev](https://github.com/boxed-dev/vibe-coding-security), [Benav Labs](https://github.com/benavlabs/vibe-check), [AI Builder Logs](https://aibuilderlogs.substack.com/p/30-security-rules-every-ai-assisted), [Hack Safe](https://dev.to/hacksafe/the-vibe-coders-pre-launch-security-checklist-25-checks-for-cursor-lovable-bolt-replit-apps-12i), [Appwrite](https://appwrite.io/blog/post/vibe-coding-security-best-practices), [Aikido](https://aikido.dev/blog/vibe-check-the-vibe-coders-security-checklist) and the [Cloud Security Alliance](https://cloudsecurityalliance.org/articles/secure-vibe-coding-guide), so that common topics are not missed. The wording is our own.
+
 ## Original work
 
-- Skills: `start-here`, `less-code`, and the routing and fallback parts of `stack-guide`
+- Skills: `start-here`, `less-code`, `security-gate`, and the routing and fallback parts of `stack-guide`
 - Agents: `worker`, `senior-worker`, `researcher`, `planner`, `stack-reviewer`

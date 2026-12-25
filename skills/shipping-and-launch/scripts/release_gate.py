@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Stop a release unless commit, CI, backup and rollback are all in order."""
+"""Stop a release unless commit, CI, security, backup and rollback are all in order."""
 import argparse, os, subprocess, sys, time
 
+SECURITY = os.path.join(os.path.dirname(os.path.realpath(__file__)), "../../security-gate/scripts/security_gate.py")
 OK = {"success", "neutral", "skipped"}
 
 
 def run(cmd, shell=False):
     try:
-        p = subprocess.run(cmd, shell=shell, capture_output=True, text=True, timeout=300)
+        p = subprocess.run(cmd, shell=shell, capture_output=True, text=True, timeout=1800)
     except (OSError, subprocess.TimeoutExpired) as err:
         return 1, str(err)
-    return p.returncode, (p.stdout if p.returncode == 0 else p.stderr or p.stdout).strip()
+    return p.returncode, (p.stdout if p.returncode == 0 else p.stderr + p.stdout).strip()
 
 
 def check_commit():
@@ -47,6 +48,19 @@ def check_ci(command):
     return passed > 0, f"{passed} passed" if passed else "no CI check passed on this commit"
 
 
+def check_security(a):
+    if not a.security_review:
+        return False, "no security review given, see the security-gate skill"
+    if not os.path.isfile(SECURITY):
+        return False, "the security-gate skill is not installed next to this one"
+    command = [sys.executable, SECURITY, "--review", a.security_review]
+    code, out = run(command + (["--build-dir", a.build_dir] if a.build_dir else []))
+    if code == 0:
+        return True, "scan clean, checklist settled"
+    p = [line[6:] for line in out.splitlines() if line.startswith("FAIL")]
+    return False, "; ".join(p) or out[-300:]
+
+
 def check_backup(a):
     if a.no_data_change:
         return True, "not needed: " + a.no_data_change
@@ -64,6 +78,8 @@ def check_backup(a):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--ci-check", help="command that exits 0 when CI is green for HEAD")
+    p.add_argument("--security-review", help="finished security checklist, see the security-gate skill")
+    p.add_argument("--build-dir", help="folder with the files that users download")
     group = p.add_mutually_exclusive_group()
     group.add_argument("--backup", help="backup file")
     group.add_argument("--backup-check", help="command that exits 0 when a recent backup exists")
@@ -74,6 +90,7 @@ def main():
     checks = {
         "commit": check_commit(),
         "ci": check_ci(a.ci_check),
+        "security": check_security(a),
         "backup": check_backup(a),
         "rollback": (bool(a.rollback.strip()), a.rollback.strip() or "no rollback steps given"),
     }

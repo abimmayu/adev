@@ -22,8 +22,8 @@ Two rules apply at every step:
 | **Gate 1** | **Ready to build** | |
 | 4. Build | Small steps, test first, deletions first | `executing-plans` or `subagent-driven-development`, `test-driven-development`, `stack-guide`, `less-code` |
 | **Gate 2** | **Fixed everywhere** (bug fixes) | |
-| 5. Review | Read the diff yourself, then get a fresh reviewer | `blast-radius`, `requesting-code-review`, `stack-reviewer` |
-| **Gate 3** | **Really works** | |
+| 5. Review | Read the diff yourself, get a fresh reviewer, then look for security holes | `blast-radius`, `requesting-code-review`, `stack-reviewer`, `security-gate` |
+| **Gate 3** | **Really works, and is secure** | |
 | 6. Finish | Commit, open the pull request | `finishing-a-development-branch` |
 | **Gate 4** | **Safe to release** (deploys only) | |
 | 7. Release | Deploy, then watch it | `shipping-and-launch`, `observability-and-instrumentation` |
@@ -52,19 +52,21 @@ No human decision left: say what you will do and continue, without asking for ap
 
 Usual repeat offenders: time zones, raw codes shown to users, rounding, currency, null handling, and permission checks.
 
-### Gate 3: really works
+### Gate 3: really works, and is secure
 
 - [ ] The real user flow was run from start to finish in the running app, not only in tests
 - [ ] The result was checked after a reload, or in the stored data
 - [ ] A number, status or label shown in several places matches in all of them, and comes from one source
 - [ ] Modules that depend on the change were checked (`module-regression`)
 - [ ] `verification-before-completion` was followed
+- [ ] `security-gate` passed for this change: the scan is clean and every checklist item has a status with evidence
 
 Nothing can drive the app yet: use `create-verification-skill`. A button does nothing or the state is wrong: use `click-path-audit`.
 
 ### Gate 4: safe to release
 
 - [ ] CI is green on the exact commit being released
+- [ ] `security-gate` passed for the whole app on this commit, and the user confirmed the settings you cannot see
 - [ ] A recent backup exists, if the release can touch data
 - [ ] The rollback steps are written down
 - [ ] A human has approved this release
@@ -90,6 +92,7 @@ Run the release gate script described in `shipping-and-launch`. If it fails, do 
 | Making existing code easier to read | `code-simplification` | `less-code` alone |
 | The root cause of a bug is unknown | `systematic-debugging` | `debugging-and-error-recovery` |
 | The change depends on language-specific behaviour | the `stack-reviewer` agent with `stack-guide` | `code-review-and-quality` alone |
+| Checking whether an app is safe to merge or launch | `security-gate` | `security-and-hardening`, which explains how to build and fix |
 | You are the one reviewing a diff | `code-review-and-quality` | `requesting-code-review` |
 
 ## When skills disagree
