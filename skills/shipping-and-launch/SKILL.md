@@ -17,6 +17,27 @@ Ship with confidence. The goal is not just to deploy — it's to deploy safely, 
 - Opening a beta or early access program
 - Any deployment that carries risk (all of them)
 
+## Release Gate
+
+Run this before every production deploy. It exits with an error if something is missing. **If it fails, do not deploy.**
+
+```bash
+python3 scripts/release_gate.py \
+  --backup /backups/db-latest.dump --max-age-hours 24 \
+  --rollback "docs/runbooks/rollback.md"
+```
+
+Call the script by its absolute path in this skill's folder, from the project you are releasing. It checks:
+
+- **Commit:** no uncommitted changes, and the commit is on the remote.
+- **CI:** every check on this exact commit is green, and at least one ran. It reads GitHub through `gh`. For other CI systems, pass `--ci-check "<command>"`.
+- **Backup:** the file exists, is not empty and is recent. For a remote backup, pass `--backup-check "<command>"`. If no data can change, pass `--no-data-change "<reason>"`.
+- **Rollback:** the steps, or the file that holds them.
+
+Never point `--ci-check` or `--backup-check` at a command that always succeeds. The script cannot tell whether a backup restores. Test a restore separately.
+
+To enforce the gate, make it the first step of the deploy script or pipeline.
+
 ## The Pre-Launch Checklist
 
 ### Code Quality

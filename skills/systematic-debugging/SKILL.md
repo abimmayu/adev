@@ -211,6 +211,16 @@ You MUST complete each phase before proceeding to the next.
 
    This is NOT a failed hypothesis - this is a wrong architecture.
 
+## After the Fix: Search for Siblings
+
+The reported place is rarely the only one. Before calling a bug fixed:
+
+1. Describe the faulty pattern in a form you can search for.
+2. Search the whole codebase for it, including other screens, exports, jobs and services.
+3. Fix each match, or list it with the reason it is safe.
+4. Move the correct behavior into one shared place, and delete the copies.
+5. Add a test or lint rule that fails if the pattern returns.
+
 ## Red Flags - STOP and Follow Process
 
 If you catch yourself thinking:

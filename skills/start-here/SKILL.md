@@ -1,22 +1,82 @@
 ---
 name: start-here
-description: Picks the right adev skill when several could fit, and gives the order from idea to release. Use when unsure which skill to use, or when two skills overlap.
+description: The main adev workflow, from idea to release, with four gates that must pass. Use at the start of any feature, fix, refactor or release, and when unsure which skill to use or two skills overlap.
 ---
 
 # Start here
 
-Use the smallest set of skills that covers the task. A one-line fix does not need the whole chain.
+Use the smallest set of skills that covers the task. A one-line fix goes straight to the change and its check.
 
-## Order for a feature
+Two rules apply at every step:
 
-1. `brainstorming`, then `writing-plans`
-2. `executing-plans`, or `subagent-driven-development` when tasks are independent
-3. `test-driven-development` while coding, plus `stack-guide` for your language
-4. `blast-radius` and `requesting-code-review`
-5. `verification-before-completion`
-6. `finishing-a-development-branch`, then `shipping-and-launch` for production
+- **Prefer deleting to adding.** Follow `less-code`.
+- **Stop only for a human decision:** money, naming, brand, permissions, access, destructive or outward-facing actions, or something neither the code nor the docs can answer. Settle everything else yourself and state what you chose.
 
-For a bug, start with `systematic-debugging`, then go to step 3.
+## Flow
+
+| Step | Do | Skills and agents |
+|---|---|---|
+| 1. Understand | Find the goal and what already exists | `interview-me` or `brainstorming` |
+| 2. Research | One `researcher` per open question, at most 3 at once | `dispatching-parallel-agents`, `source-driven-development` |
+| 3. Plan | One page: steps, files, checks, open decisions | `writing-plans`, or the `planner` agent |
+| **Gate 1** | **Ready to build** | |
+| 4. Build | Small steps, test first, deletions first | `executing-plans` or `subagent-driven-development`, `test-driven-development`, `stack-guide`, `less-code` |
+| **Gate 2** | **Fixed everywhere** (bug fixes) | |
+| 5. Review | Read the diff yourself, then get a fresh reviewer | `blast-radius`, `requesting-code-review`, `stack-reviewer` |
+| **Gate 3** | **Really works** | |
+| 6. Finish | Commit, open the pull request | `finishing-a-development-branch` |
+| **Gate 4** | **Safe to release** (deploys only) | |
+| 7. Release | Deploy, then watch it | `shipping-and-launch`, `observability-and-instrumentation` |
+
+A bug starts with `systematic-debugging` and joins at step 4.
+
+## Gates
+
+A gate passes on evidence from this session, not on belief. If an item does not apply, say why.
+
+### Gate 1: ready to build
+
+- [ ] Every open question is answered with a source, or listed as a human decision
+- [ ] Every step has a check that can be run
+- [ ] The plan says what can be deleted or reused before what gets added
+- [ ] For costly or hard-to-undo choices, `doubt-driven-development` has been run
+
+No human decision left: say what you will do and continue, without asking for approval. One left: ask only that.
+
+### Gate 2: fixed everywhere
+
+- [ ] The root cause is named
+- [ ] The whole codebase was searched for the same pattern, not only the reported screen
+- [ ] Every match is fixed or listed with a reason
+- [ ] A test, lint rule or shared function now stops it from coming back
+
+Usual repeat offenders: time zones, raw codes shown to users, rounding, currency, null handling, and permission checks.
+
+### Gate 3: really works
+
+- [ ] The real user flow was run from start to finish in the running app, not only in tests
+- [ ] The result was checked after a reload, or in the stored data
+- [ ] A number, status or label shown in several places matches in all of them, and comes from one source
+- [ ] Modules that depend on the change were checked (`module-regression`)
+- [ ] `verification-before-completion` was followed
+
+Nothing can drive the app yet: use `create-verification-skill`. A button does nothing or the state is wrong: use `click-path-audit`.
+
+### Gate 4: safe to release
+
+- [ ] CI is green on the exact commit being released
+- [ ] A recent backup exists, if the release can touch data
+- [ ] The rollback steps are written down
+- [ ] A human has approved this release
+
+Run the release gate script described in `shipping-and-launch`. If it fails, do not deploy.
+
+## Delegating
+
+- `worker` for mechanical pieces, `senior-worker` for logic and debugging.
+- At most 3 agents at once, and only on pieces that share no files.
+- Give each one its files, what counts as done, and the command that proves it.
+- Read the diff and rerun the check before accepting. A report is not evidence.
 
 ## When two skills overlap
 
@@ -25,13 +85,13 @@ For a bug, start with `systematic-debugging`, then go to step 3.
 | The user's intent is unclear | `interview-me` | `brainstorming` |
 | New project, or a spec others must sign off | `spec-driven-development` | `brainstorming` |
 | Two sides share an API | `contract-first` | `api-and-interface-design` alone |
-| Tests pass but a real flow breaks | `click-path-audit`, then `e2e-testing` | more unit tests |
-| A fix keeps coming back elsewhere | `module-regression` | a one-off test |
-| Nothing can drive the real app yet | `create-verification-skill` | manual checking |
+| Writing new code | `ponytail` | `less-code` alone |
+| Deciding what to remove, or which principle wins | `less-code` | `ponytail` |
+| Making existing code easier to read | `code-simplification` | `less-code` alone |
 | The root cause of a bug is unknown | `systematic-debugging` | `debugging-and-error-recovery` |
 | The change depends on language-specific behaviour | the `stack-reviewer` agent with `stack-guide` | `code-review-and-quality` alone |
 | You are the one reviewing a diff | `code-review-and-quality` | `requesting-code-review` |
 
 ## When skills disagree
 
-The user's request comes first, then the project's CLAUDE.md or AGENTS.md, then the skill. If two skills still conflict, follow the one more specific to the task and say which one you followed.
+The user's request comes first, then the project's CLAUDE.md or AGENTS.md, then this workflow, then the other skill. Say which one you followed.

@@ -2,7 +2,7 @@
 
 Coding skills and agents for Claude Code that work in any language, from first idea to release.
 
-52 skills and 11 agents. Most are picked from the best open collections, with one guide on which to use when.
+53 skills and 11 agents. Most are picked from the best open collections, with one guide on which to use when.
 
 ## Install
 
@@ -19,14 +19,23 @@ If you already have Superpowers or ECC installed, you will get some skills twice
 
 ## Where to begin
 
-Ask Claude to use `adev:start-here`. It gives the order from idea to release and says which skill wins when two overlap.
+Ask Claude to use `adev:start-here`. It runs the workflow from idea to release and says which skill wins when two overlap.
+
+## How it works
+
+Two rules apply throughout: **delete before you add**, and **stop only for a human decision**. Four gates need evidence to pass:
+
+1. **Ready to build:** questions answered, every step has a check.
+2. **Fixed everywhere:** the same bug was searched for across the whole codebase.
+3. **Really works:** the real user flow was run, not only the tests.
+4. **Safe to release:** CI green, recent backup, rollback written. [A script](skills/shipping-and-launch/scripts/release_gate.py) checks this one.
 
 ## Skills
 
 | Stage | Skills |
 |---|---|
 | Plan | [`brainstorming`](skills/brainstorming/SKILL.md), [`interview-me`](skills/interview-me/SKILL.md), [`spec-driven-development`](skills/spec-driven-development/SKILL.md), [`writing-plans`](skills/writing-plans/SKILL.md), [`planning-and-task-breakdown`](skills/planning-and-task-breakdown/SKILL.md) |
-| Build | [`incremental-implementation`](skills/incremental-implementation/SKILL.md), [`api-and-interface-design`](skills/api-and-interface-design/SKILL.md), [`contract-first`](skills/contract-first/SKILL.md), [`constraint-driven-development`](skills/constraint-driven-development/SKILL.md), [`source-driven-development`](skills/source-driven-development/SKILL.md), [`executing-plans`](skills/executing-plans/SKILL.md), [`ponytail`](skills/ponytail/SKILL.md) |
+| Build | [`incremental-implementation`](skills/incremental-implementation/SKILL.md), [`api-and-interface-design`](skills/api-and-interface-design/SKILL.md), [`contract-first`](skills/contract-first/SKILL.md), [`constraint-driven-development`](skills/constraint-driven-development/SKILL.md), [`source-driven-development`](skills/source-driven-development/SKILL.md), [`executing-plans`](skills/executing-plans/SKILL.md), [`ponytail`](skills/ponytail/SKILL.md), [`less-code`](skills/less-code/SKILL.md) |
 | Any language | [`stack-guide`](skills/stack-guide/SKILL.md) |
 | Delegate | [`subagent-driven-development`](skills/subagent-driven-development/SKILL.md), [`dispatching-parallel-agents`](skills/dispatching-parallel-agents/SKILL.md) |
 | Understand and refactor | [`graphify`](skills/graphify/SKILL.md), [`code-simplification`](skills/code-simplification/SKILL.md), [`deprecation-and-migration`](skills/deprecation-and-migration/SKILL.md) |

@@ -19,9 +19,15 @@ Most of this collection was written by other people. Thank you to all of them. L
 - `blast-radius` and `create-verification-skill` were adapted from Cursor to Claude Code, and references to skills not included here were removed.
 - Links to files that are not included here now point to the original repositories.
 - The `stack-guide` references come from ECC skills, rules and reviewer agents. Their frontmatter, a repeated prompt-defense section and links to ECC's common rules were removed.
+- `brainstorming` and `writing-plans` wait for approval only when a human decision is open.
+- `systematic-debugging` gained a search for the same bug elsewhere, `dispatching-parallel-agents` a limit of 3 agents, and `shipping-and-launch` a release gate with a script.
 - Everything else is copied as is.
+
+## Ideas
+
+`less-code` builds on ideas from pstack's laziness and subtraction principles, ponytail, Martin Fowler's *Refactoring*, Robert C. Martin's *Clean Architecture*, and Sandi Metz on wrong abstractions. The text is original.
 
 ## Original work
 
-- Skills: `start-here`, and the routing and fallback parts of `stack-guide`
+- Skills: `start-here`, `less-code`, and the routing and fallback parts of `stack-guide`
 - Agents: `worker`, `senior-worker`, `researcher`, `planner`, `stack-reviewer`

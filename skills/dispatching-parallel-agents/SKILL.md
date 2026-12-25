@@ -13,6 +13,10 @@ When you have multiple unrelated failures (different test files, different subsy
 
 **Core principle:** Dispatch one agent per independent problem domain. Let them work concurrently.
 
+## Limit
+
+Run at most 3 agents at once, and only on work that shares no files. Queue the rest.
+
 ## When to Use
 
 ```dot

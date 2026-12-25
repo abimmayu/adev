@@ -179,7 +179,17 @@ If you find issues, fix them inline. No need to re-review — just fix and move 
 ## Execution Handoff
 
 After saving and self-reviewing the plan, link it for your human partner
-to read. If they have already explicitly supplied an execution method, ask
+to read.
+
+**No human decision open** (money, naming, brand, permissions, access, a
+destructive or outward-facing action, or something only they know): do not
+wait. Pick the execution method you would recommend, say which one and why in
+one sentence, and start.
+
+**A human decision open, or they asked to review the plan:** follow the rest
+of this section.
+
+If they have already explicitly supplied an execution method, ask
 them to review the plan and confirm it captures what they want; wait for that
 review before implementation, then use the preserved method. Otherwise, ask
 them to review the plan and choose an execution method before implementation.

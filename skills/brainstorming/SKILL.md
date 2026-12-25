@@ -32,7 +32,8 @@ Before you start implementing, you must, in order:
 1. Lay out the approaches in a message of their own, and have your
    human partner pick one (see Lay out the approaches).
 2. Write the design doc, short or full (see Size the Work).
-3. Get their approval of that doc.
+3. Get their approval of that doc, if a human decision is open (see the
+   gate below).
 4. Invoke the adev:writing-plans skill.
 
 If nothing is open when you write your first message and there's one
@@ -41,8 +42,8 @@ Message).
 
 If the whole change fits in a message (the actual lines you'd add or
 edit, a fix or a tweak), showing it is the design. Show the change, say
-why this way, and ask for their yes. With their yes, make it, test-first
-where there's behavior to test. There's no design doc and no plan for a
+why this way, and make it, test-first where there's behavior to test. Ask
+first only if it holds a human decision (see the gate below). There's no design doc and no plan for a
 change you showed whole.
 
 Two things aren't implementing: a spike they said yes to (see Spike to
@@ -93,9 +94,9 @@ Move the work forward, with one of these:
   choices can be named, sketch each concretely, with what it trades off
   and which you'd pick. If nothing like that is open, there's one
   sensible way: end with the short design itself (the approach, a line on
-  why the others don't fit, and the design in a few lines) and ask them
-  to approve it. Their approval covers the approach and the design: write
-  the short design doc as approved and go on to the plan.
+  why the others don't fit, and the design in a few lines). If no human
+  decision is open, write the short design doc and go on to the plan
+  without waiting. Otherwise ask for that decision.
   Specs are often incomplete, so confirm before you build on one.
 - **They haven't:** if there's a project to read, what you find usually
   turns a loose request into specific decisions: say what you found and
@@ -304,9 +305,12 @@ round of questions the check produces. Without a subagent tool, read the
 document as that builder yourself.
 
 <HARD-GATE>
-Nothing gets built until your human partner approves the design: the
-change itself when you showed it whole, the short design doc for a small
-change, the full one for a project.
+Nothing gets built while a human decision is open. A human decision is
+one about money, naming, brand, permissions, access, a destructive or
+outward-facing action, or something only they know that changes what gets
+built. With one open, ask for it and wait. With none open, state the design
+and continue; no approval is needed. If they asked for brainstorming or a
+design discussion, wait for their approval either way.
 Building includes writing product code, scaffolding, installing
 dependencies, creating projects, and invoking an implementation skill.
 Reading and exploring are fine.
@@ -316,7 +320,7 @@ and the gate goes with it. A spike they said yes to may be built; it
 stays labeled throwaway, and keeping what it produced is a new request
 that comes back through this gate.
 
-After the design doc is approved, the next step is the plan: invoke
+Once the design is settled, the next step is the plan: invoke
 adev:writing-plans and no other skill.
 </HARD-GATE>
 
