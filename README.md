@@ -37,28 +37,24 @@ To use one skill without the rest, copy its folder from `skills/` to `~/.claude/
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     idea([Idea]) --> plan[Research and plan]
-    plan --> g1{Ready to build?}
-    g1 --> build[Build and test]
     bug([Bug]) --> cause[Find the root cause]
+    plan -->|Gate 1: ready to build| build[Build and test]
     cause --> build
-    build --> g2{Fixed everywhere?}
-    g2 --> review[Review]
-    review --> g3{Really works?}
-    g3 --> finish[Commit and open a PR]
-    finish --> g4{Safe to release?}
-    g4 --> ship([Release])
+    build -->|Gate 2: fixed everywhere| review[Review]
+    review -->|Gate 3: really works| finish[Commit and open a PR]
+    finish -->|Gate 4: safe to release| ship([Release])
 ```
 
 Claude has to show evidence at each gate:
 
 | Gate | What it asks for |
 |---|---|
-| Ready to build | Open questions are answered and every step has a check |
-| Fixed everywhere | For a bug, the whole codebase was searched for the same mistake |
-| Really works | The real user flow was run from start to finish |
-| Safe to release | CI is green, a recent backup exists and the rollback is written down |
+| 1. Ready to build | Open questions are answered and every step has a check |
+| 2. Fixed everywhere | For a bug, the whole codebase was searched for the same mistake |
+| 3. Really works | The real user flow was run from start to finish |
+| 4. Safe to release | CI is green, a recent backup exists and the rollback is written down |
 
 Two rules apply at every step. Claude looks for code to delete before it adds any, and it stops for you only when a decision needs a person, such as money, naming, access or anything destructive.
 
