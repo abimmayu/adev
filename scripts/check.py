@@ -20,7 +20,7 @@ for name, path in {**skills, **agents}.items():
             errors.append(f"{name}: not listed in {label}")
 
 for path in [*root.glob("skills/**/*.md"), *root.glob("agents/*.md")]:
-    for ref in re.findall(r"a-dev:([a-z][a-z-]*[a-z])", path.read_text()):
+    for ref in re.findall(r"adev:([a-z][a-z-]*[a-z])", path.read_text()):
         if ref not in skills and ref != "skill-name":
             errors.append(f"{path.relative_to(root)}: unknown skill {ref}")
 

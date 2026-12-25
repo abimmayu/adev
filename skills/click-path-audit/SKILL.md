@@ -202,9 +202,9 @@ Agent 1 MUST complete first. Its output is input for all other agents.
 
 ## Integration with Other Skills
 
-- Run AFTER `/a-dev:systematic-debugging` (which finds the other 54 bug types)
-- Run BEFORE `/a-dev:verification-before-completion` (which verifies fixes work)
-- Feeds into `/a-dev:test-driven-development` — every bug found here should get a test
+- Run AFTER `/adev:systematic-debugging` (which finds the other 54 bug types)
+- Run BEFORE `/adev:verification-before-completion` (which verifies fixes work)
+- Feeds into `/adev:test-driven-development` — every bug found here should get a test
 
 ---
 

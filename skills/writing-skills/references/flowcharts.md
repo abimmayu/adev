@@ -1,6 +1,6 @@
 # Flowcharts in Skills
 
-Part of a-dev:writing-skills.
+Part of adev:writing-skills.
 
 ## Flowchart Usage
 

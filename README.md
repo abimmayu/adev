@@ -1,4 +1,4 @@
-# a-dev
+# adev
 
 Coding skills and agents for Claude Code that work in any language, from first idea to release.
 
@@ -9,8 +9,8 @@ Coding skills and agents for Claude Code that work in any language, from first i
 In Claude Code:
 
 ```
-/plugin marketplace add abimmayu/a-dev
-/plugin install a-dev@a-dev
+/plugin marketplace add abimmayu/adev
+/plugin install adev@adev
 ```
 
 To take a single skill, copy its folder from `skills/` into `~/.claude/skills/`.
@@ -19,7 +19,7 @@ If you already have Superpowers or ECC installed, you will get some skills twice
 
 ## Where to begin
 
-Ask Claude to use `a-dev:start-here`. It gives the order from idea to release and says which skill wins when two overlap.
+Ask Claude to use `adev:start-here`. It gives the order from idea to release and says which skill wins when two overlap.
 
 ## Skills
 

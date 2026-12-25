@@ -15,7 +15,7 @@ Most of this collection was written by other people. Thank you to all of them. L
 
 ## Changes from the originals
 
-- `superpowers:<skill>` references now point to `a-dev:<skill>`.
+- `superpowers:<skill>` references now point to `adev:<skill>`.
 - `blast-radius` and `create-verification-skill` were adapted from Cursor to Claude Code, and references to skills not included here were removed.
 - Links to files that are not included here now point to the original repositories.
 - The `stack-guide` references come from ECC skills, rules and reviewer agents. Their frontmatter, a repeated prompt-defense section and links to ECC's common rules were removed.

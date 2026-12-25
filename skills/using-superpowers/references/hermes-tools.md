@@ -16,7 +16,7 @@ Skills speak in actions ("dispatch a subagent", "create a todo", "read a file").
 | Search the web | `web_search(query=...)` |
 | Dispatch a subagent | `delegate_task(goal=..., context=..., role="leaf")` |
 | Task tracking | `todo` tool |
-| Invoke a skill | `skill_view("a-dev:skill-name")` |
+| Invoke a skill | `skill_view("adev:skill-name")` |
 
 ## Instructions file
 
@@ -28,8 +28,8 @@ Hermes Agent has a `skills` toolset with `skill_view` and `skills_list` tools.
 To invoke a superpowers skill, use:
 
 ```
-skill_view("a-dev:brainstorming")
-skill_view("a-dev:test-driven-development")
+skill_view("adev:brainstorming")
+skill_view("adev:test-driven-development")
 ```
 
 If `skill_view` cannot find a superpowers skill (it may not appear in the catalog

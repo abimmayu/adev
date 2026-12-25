@@ -1,5 +1,5 @@
 {
-  "name": "a-dev",
+  "name": "adev",
   "owner": {
     "name": "abimmayu"
   },
@@ -8,7 +8,7 @@
   },
   "plugins": [
     {
-      "name": "a-dev",
+      "name": "adev",
       "source": "./",
       "description": "Coding skills and agents for Claude Code that work in any language, from first idea to release."
     }

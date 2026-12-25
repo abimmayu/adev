@@ -1,6 +1,6 @@
 # Final Review and Finish
 
-Part of a-dev:subagent-driven-development. Every task in the plan is
+Part of adev:subagent-driven-development. Every task in the plan is
 complete.
 
 Before building the review package, finish the plan's own closing sections.
@@ -19,7 +19,7 @@ branch started from, e.g. `git merge-base main HEAD`) and include the
 printed path in the final review dispatch, so the final reviewer reads
 one file instead of re-deriving the branch diff with git commands. Dispatch
 on the most capable available model (see SKILL.md's Model Selection), using
-a-dev:requesting-code-review's
+adev:requesting-code-review's
 [code-reviewer.md](../../requesting-code-review/code-reviewer.md). Point it at
 the ledger's deferred-minor and parked lines so it can triage which must be
 fixed before merge.
@@ -56,4 +56,4 @@ delete this plan's workspace (`rm -rf <workspace>`) — the git history is
 the record now. Sibling directories belong to other plans; leave them
 alone.
 
-Use a-dev:finishing-a-development-branch.
+Use adev:finishing-a-development-branch.

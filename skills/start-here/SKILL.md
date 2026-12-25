@@ -1,6 +1,6 @@
 ---
 name: start-here
-description: Picks the right a-dev skill when several could fit, and gives the order from idea to release. Use when unsure which skill to use, or when two skills overlap.
+description: Picks the right adev skill when several could fit, and gives the order from idea to release. Use when unsure which skill to use, or when two skills overlap.
 ---
 
 # Start here
