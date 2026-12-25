@@ -1,74 +1,257 @@
+<div align="center">
+
 # adev
 
-Coding skills and agents for Claude Code that work in any language, from first idea to release.
+**Coding skills and agents for Claude Code that work in any language, from first idea to release.**
 
-53 skills and 11 agents. Most are picked from the best open collections, with one guide on which to use when.
+<img alt="skills: 53" src="https://img.shields.io/badge/skills-53-1f6feb"> <img alt="agents: 11" src="https://img.shields.io/badge/agents-11-1f6feb"> <img alt="made for: Claude Code" src="https://img.shields.io/badge/made_for-Claude_Code-d97757"> <img alt="original work: MIT" src="https://img.shields.io/badge/original_work-MIT-2da44e">
+
+[Install](#install) · [How it works](#how-it-works) · [Skills](#skills) · [Agents](#agents) · [For AI agents](#for-ai-agents)
+
+</div>
+
+adev gives Claude Code a way of working: plan first, prefer deleting code to adding it, and show evidence before calling anything done.
+
+Most of the skills come from open collections. The workflow, its four gates, `less-code` and the language routing in `stack-guide` were made for this repository.
 
 ## Install
 
-In Claude Code:
+In Claude Code, run:
 
 ```
 /plugin marketplace add abimmayu/adev
 /plugin install adev@adev
 ```
 
-To take a single skill, copy its folder from `skills/` into `~/.claude/skills/`.
+Then ask for the guide by name:
 
-If you already have Superpowers or ECC installed, you will get some skills twice. Disable one of them.
+```
+Use adev:start-here. I want to add password reset to this app.
+```
 
-## Where to begin
+To use one skill without the rest, copy its folder from `skills/` to `~/.claude/skills/`.
 
-Ask Claude to use `adev:start-here`. It runs the workflow from idea to release and says which skill wins when two overlap.
+> [!NOTE]
+> Superpowers and ECC contain some of the same skills. If you have either one installed, disable it or this plugin to avoid duplicates.
 
 ## How it works
 
-Two rules apply throughout: **delete before you add**, and **stop only for a human decision**. Four gates need evidence to pass:
+```mermaid
+flowchart LR
+    idea([Idea]) --> plan[Research and plan]
+    plan --> g1{Ready to build?}
+    g1 --> build[Build and test]
+    bug([Bug]) --> cause[Find the root cause]
+    cause --> build
+    build --> g2{Fixed everywhere?}
+    g2 --> review[Review]
+    review --> g3{Really works?}
+    g3 --> finish[Commit and open a PR]
+    finish --> g4{Safe to release?}
+    g4 --> ship([Release])
+```
 
-1. **Ready to build:** questions answered, every step has a check.
-2. **Fixed everywhere:** the same bug was searched for across the whole codebase.
-3. **Really works:** the real user flow was run, not only the tests.
-4. **Safe to release:** CI green, recent backup, rollback written. [A script](skills/shipping-and-launch/scripts/release_gate.py) checks this one.
+Claude has to show evidence at each gate:
 
-## Skills
-
-| Stage | Skills |
+| Gate | What it asks for |
 |---|---|
-| Plan | [`brainstorming`](skills/brainstorming/SKILL.md), [`interview-me`](skills/interview-me/SKILL.md), [`spec-driven-development`](skills/spec-driven-development/SKILL.md), [`writing-plans`](skills/writing-plans/SKILL.md), [`planning-and-task-breakdown`](skills/planning-and-task-breakdown/SKILL.md) |
-| Build | [`incremental-implementation`](skills/incremental-implementation/SKILL.md), [`api-and-interface-design`](skills/api-and-interface-design/SKILL.md), [`contract-first`](skills/contract-first/SKILL.md), [`constraint-driven-development`](skills/constraint-driven-development/SKILL.md), [`source-driven-development`](skills/source-driven-development/SKILL.md), [`executing-plans`](skills/executing-plans/SKILL.md), [`ponytail`](skills/ponytail/SKILL.md), [`less-code`](skills/less-code/SKILL.md) |
-| Any language | [`stack-guide`](skills/stack-guide/SKILL.md) |
-| Delegate | [`subagent-driven-development`](skills/subagent-driven-development/SKILL.md), [`dispatching-parallel-agents`](skills/dispatching-parallel-agents/SKILL.md) |
-| Understand and refactor | [`graphify`](skills/graphify/SKILL.md), [`code-simplification`](skills/code-simplification/SKILL.md), [`deprecation-and-migration`](skills/deprecation-and-migration/SKILL.md) |
-| Debug | [`systematic-debugging`](skills/systematic-debugging/SKILL.md), [`debugging-and-error-recovery`](skills/debugging-and-error-recovery/SKILL.md) |
-| Test | [`test-driven-development`](skills/test-driven-development/SKILL.md), [`e2e-testing`](skills/e2e-testing/SKILL.md), [`browser-qa`](skills/browser-qa/SKILL.md), [`click-path-audit`](skills/click-path-audit/SKILL.md), [`module-regression`](skills/module-regression/SKILL.md), [`test-collaboration`](skills/test-collaboration/SKILL.md), [`create-verification-skill`](skills/create-verification-skill/SKILL.md), [`verification-before-completion`](skills/verification-before-completion/SKILL.md) |
-| Review | [`code-review-and-quality`](skills/code-review-and-quality/SKILL.md), [`requesting-code-review`](skills/requesting-code-review/SKILL.md), [`receiving-code-review`](skills/receiving-code-review/SKILL.md), [`doubt-driven-development`](skills/doubt-driven-development/SKILL.md), [`blast-radius`](skills/blast-radius/SKILL.md), [`security-and-hardening`](skills/security-and-hardening/SKILL.md) |
-| Ship | [`git-workflow-and-versioning`](skills/git-workflow-and-versioning/SKILL.md), [`using-git-worktrees`](skills/using-git-worktrees/SKILL.md), [`finishing-a-development-branch`](skills/finishing-a-development-branch/SKILL.md), [`ci-cd-and-automation`](skills/ci-cd-and-automation/SKILL.md), [`shipping-and-launch`](skills/shipping-and-launch/SKILL.md), [`performance-optimization`](skills/performance-optimization/SKILL.md), [`observability-and-instrumentation`](skills/observability-and-instrumentation/SKILL.md) |
-| Frontend | [`frontend-ui-engineering`](skills/frontend-ui-engineering/SKILL.md), [`accessibility-engineering`](skills/accessibility-engineering/SKILL.md) |
-| Write | [`antislop`](skills/antislop/SKILL.md), [`antislop-code`](skills/antislop-code/SKILL.md), [`documentation-and-adrs`](skills/documentation-and-adrs/SKILL.md), [`caveman`](skills/caveman/SKILL.md) |
-| Skills and context | [`start-here`](skills/start-here/SKILL.md), [`using-superpowers`](skills/using-superpowers/SKILL.md), [`writing-skills`](skills/writing-skills/SKILL.md), [`context-engineering`](skills/context-engineering/SKILL.md), [`context-budget`](skills/context-budget/SKILL.md) |
+| Ready to build | Open questions are answered and every step has a check |
+| Fixed everywhere | For a bug, the whole codebase was searched for the same mistake |
+| Really works | The real user flow was run from start to finish |
+| Safe to release | CI is green, a recent backup exists and the rollback is written down |
+
+Two rules apply at every step. Claude looks for code to delete before it adds any, and it stops for you only when a decision needs a person, such as money, naming, access or anything destructive.
+
+A [script](skills/shipping-and-launch/scripts/release_gate.py) checks the last gate. To enforce it, make the script the first step of your deployment. It cannot tell whether a backup restores, so test that separately.
 
 ## Languages
 
-`stack-guide` detects the project's stack and opens only the guide it needs, so many languages cost one skill description.
+`stack-guide` has guides for these stacks:
 
-Rust, Go, TypeScript and JavaScript, React, Next.js and React Native, Vue and Nuxt, Angular, Python, Django and FastAPI, Java, Spring Boot and Quarkus, Kotlin, Ktor and Android, Swift and SwiftUI, Dart and Flutter, PHP and Laravel, Ruby and Rails, C# and .NET, F#, C++, Perl, Godot (GDScript), Databases, Containers and infrastructure.
+| Area | Covered |
+|---|---|
+| Systems | Rust, Go, C++ |
+| Web | TypeScript, JavaScript, React, Next.js, Vue, Nuxt, Angular |
+| Backend | Python, Django, FastAPI, Java, Spring Boot, Quarkus, Ktor, PHP, Laravel, Ruby, Rails, C#, .NET, F#, Perl |
+| Mobile | React Native, Kotlin, Android, Swift, SwiftUI, Dart, Flutter |
+| Games | Godot (GDScript) |
+| Data and infrastructure | Databases, containers, infrastructure |
 
-For any other language it gives a fallback method based on the project's own code and the official docs.
+For any other language, it works from the project's own code and the official documentation.
+
+## Skills
+
+Claude picks a skill when its description fits the task. You can also call one by name, for example `adev:systematic-debugging`.
+
+### Plan
+
+| Skill | What it does |
+|---|---|
+| [`brainstorming`](skills/brainstorming/SKILL.md) | Talks through what you want and why before anything is built |
+| [`interview-me`](skills/interview-me/SKILL.md) | Asks one question at a time until your intent is clear |
+| [`spec-driven-development`](skills/spec-driven-development/SKILL.md) | Writes a spec before the code |
+| [`writing-plans`](skills/writing-plans/SKILL.md) | Turns a spec into a step-by-step plan |
+| [`planning-and-task-breakdown`](skills/planning-and-task-breakdown/SKILL.md) | Splits large work into ordered tasks |
+
+### Build
+
+| Skill | What it does |
+|---|---|
+| [`incremental-implementation`](skills/incremental-implementation/SKILL.md) | Builds in thin slices that can each be checked |
+| [`api-and-interface-design`](skills/api-and-interface-design/SKILL.md) | Designs APIs and module boundaries that stay stable |
+| [`contract-first`](skills/contract-first/SKILL.md) | Agrees on one machine-checkable contract before both sides build |
+| [`constraint-driven-development`](skills/constraint-driven-development/SKILL.md) | Writes down the project's quality bar and keeps agents from lowering it |
+| [`source-driven-development`](skills/source-driven-development/SKILL.md) | Checks decisions against official documentation |
+| [`executing-plans`](skills/executing-plans/SKILL.md) | Carries out a plan in the current session |
+| [`ponytail`](skills/ponytail/SKILL.md) | Finds the smallest change that fully solves the task |
+| [`less-code`](skills/less-code/SKILL.md) | Deletes before adding, and settles conflicts between KISS, DRY, YAGNI and SOLID |
+
+### Any language
+
+| Skill | What it does |
+|---|---|
+| [`stack-guide`](skills/stack-guide/SKILL.md) | Detects your stack and opens only the guide it needs |
+
+### Delegate
+
+| Skill | What it does |
+|---|---|
+| [`subagent-driven-development`](skills/subagent-driven-development/SKILL.md) | Gives each task to a fresh subagent and reviews the result |
+| [`dispatching-parallel-agents`](skills/dispatching-parallel-agents/SKILL.md) | Runs independent tasks at the same time |
+
+### Understand and refactor
+
+| Skill | What it does |
+|---|---|
+| [`graphify`](skills/graphify/SKILL.md) | Builds a knowledge graph of a codebase and answers questions from it |
+| [`code-simplification`](skills/code-simplification/SKILL.md) | Makes code easier to read without changing what it does |
+| [`deprecation-and-migration`](skills/deprecation-and-migration/SKILL.md) | Removes old systems and moves their users across |
+
+### Debug
+
+| Skill | What it does |
+|---|---|
+| [`systematic-debugging`](skills/systematic-debugging/SKILL.md) | Finds the root cause before proposing a fix |
+| [`debugging-and-error-recovery`](skills/debugging-and-error-recovery/SKILL.md) | Works through failing tests, broken builds and unexpected errors |
+
+### Test
+
+| Skill | What it does |
+|---|---|
+| [`test-driven-development`](skills/test-driven-development/SKILL.md) | Writes the failing test first |
+| [`e2e-testing`](skills/e2e-testing/SKILL.md) | Playwright tests for whole user flows |
+| [`browser-qa`](skills/browser-qa/SKILL.md) | Checks a deployed page in a real browser |
+| [`click-path-audit`](skills/click-path-audit/SKILL.md) | Follows each button through every state change it causes |
+| [`module-regression`](skills/module-regression/SKILL.md) | Records which modules depend on each other and how to check them |
+| [`test-collaboration`](skills/test-collaboration/SKILL.md) | Links tests to requirements, risks and past bugs |
+| [`create-verification-skill`](skills/create-verification-skill/SKILL.md) | Creates a skill that drives your own app as a user would |
+| [`verification-before-completion`](skills/verification-before-completion/SKILL.md) | Requires proof before work is called done |
+
+### Review
+
+| Skill | What it does |
+|---|---|
+| [`code-review-and-quality`](skills/code-review-and-quality/SKILL.md) | Reviews a change for correctness, design, security and speed |
+| [`requesting-code-review`](skills/requesting-code-review/SKILL.md) | Gets a fresh reviewer to look at your work |
+| [`receiving-code-review`](skills/receiving-code-review/SKILL.md) | Checks review feedback before acting on it |
+| [`doubt-driven-development`](skills/doubt-driven-development/SKILL.md) | Has a fresh reviewer challenge important decisions |
+| [`blast-radius`](skills/blast-radius/SKILL.md) | Finds what a change could break outside the diff |
+| [`security-and-hardening`](skills/security-and-hardening/SKILL.md) | Hardens input handling, authentication and data storage |
+
+### Ship
+
+| Skill | What it does |
+|---|---|
+| [`git-workflow-and-versioning`](skills/git-workflow-and-versioning/SKILL.md) | Keeps commits, branches and conflicts in order |
+| [`using-git-worktrees`](skills/using-git-worktrees/SKILL.md) | Gives a feature its own isolated workspace |
+| [`finishing-a-development-branch`](skills/finishing-a-development-branch/SKILL.md) | Decides how finished work gets merged |
+| [`ci-cd-and-automation`](skills/ci-cd-and-automation/SKILL.md) | Sets up build, test and deployment pipelines |
+| [`shipping-and-launch`](skills/shipping-and-launch/SKILL.md) | Prepares a production release, including rollback |
+| [`performance-optimization`](skills/performance-optimization/SKILL.md) | Measures and fixes slow pages, queries and services |
+| [`observability-and-instrumentation`](skills/observability-and-instrumentation/SKILL.md) | Adds logs, metrics, traces and alerts |
+
+### Frontend
+
+| Skill | What it does |
+|---|---|
+| [`frontend-ui-engineering`](skills/frontend-ui-engineering/SKILL.md) | Builds responsive, accessible interfaces |
+| [`accessibility-engineering`](skills/accessibility-engineering/SKILL.md) | Audits an interface against WCAG 2.2 AA and fixes what fails |
+
+### Write
+
+| Skill | What it does |
+|---|---|
+| [`antislop`](skills/antislop/SKILL.md) | The core rules against generic AI output |
+| [`antislop-code`](skills/antislop-code/SKILL.md) | Removes empty code comments and keeps the useful ones |
+| [`documentation-and-adrs`](skills/documentation-and-adrs/SKILL.md) | Records decisions and finds outdated documentation |
+| [`caveman`](skills/caveman/SKILL.md) | Answers in very few words |
+
+### Skills and context
+
+| Skill | What it does |
+|---|---|
+| [`start-here`](skills/start-here/SKILL.md) | Picks the right skill and gives the order of work |
+| [`using-superpowers`](skills/using-superpowers/SKILL.md) | Makes Claude look for a fitting skill before it replies |
+| [`writing-skills`](skills/writing-skills/SKILL.md) | Creates and tests new skills |
+| [`context-engineering`](skills/context-engineering/SKILL.md) | Chooses what an agent should read for a task |
+| [`context-budget`](skills/context-budget/SKILL.md) | Shows how much context is in use |
 
 ## Agents
 
-[`accessibility-auditor`](agents/accessibility-auditor.md), [`code-reviewer`](agents/code-reviewer.md), [`planner`](agents/planner.md), [`researcher`](agents/researcher.md), [`security-auditor`](agents/security-auditor.md), [`senior-worker`](agents/senior-worker.md), [`silent-failure-hunter`](agents/silent-failure-hunter.md), [`stack-reviewer`](agents/stack-reviewer.md), [`test-engineer`](agents/test-engineer.md), [`web-performance-auditor`](agents/web-performance-auditor.md), [`worker`](agents/worker.md)
+Agents work in their own context and report back.
+
+| Agent | What it does |
+|---|---|
+| [`planner`](agents/planner.md) | Writes a one-page plan from the research |
+| [`researcher`](agents/researcher.md) | Answers one question with sources. Read-only |
+| [`worker`](agents/worker.md) | Does clearly specified, mechanical work |
+| [`senior-worker`](agents/senior-worker.md) | Handles business logic and debugging across files |
+| [`code-reviewer`](agents/code-reviewer.md) | Reviews correctness, readability, architecture, security and performance |
+| [`stack-reviewer`](agents/stack-reviewer.md) | Reviews a diff against the habits and pitfalls of its own language |
+| [`security-auditor`](agents/security-auditor.md) | Looks for vulnerabilities and models threats |
+| [`silent-failure-hunter`](agents/silent-failure-hunter.md) | Finds swallowed errors and bad fallbacks |
+| [`test-engineer`](agents/test-engineer.md) | Designs test suites and checks coverage |
+| [`accessibility-auditor`](agents/accessibility-auditor.md) | Reviews keyboard, screen reader and WCAG support |
+| [`web-performance-auditor`](agents/web-performance-auditor.md) | Reviews Core Web Vitals, loading and rendering |
+
+## For AI agents
+
+Read this section if you are an AI agent working with this repository.
+
+1. Open [`skills/start-here/SKILL.md`](skills/start-here/SKILL.md) first. It gives the order of work and settles overlaps between skills.
+2. Read a skill's full `SKILL.md` before following it. The tables above are only summaries.
+3. Open files in a skill's `references/` folder only when the skill points to them.
+4. Load the fewest skills that cover the task. A one-line fix needs a change and a check.
+5. When instructions conflict, follow the user first, then the project's `CLAUDE.md` or `AGENTS.md`, then the skill.
 
 ## Good to know
 
-- No hooks are installed, so nothing runs by itself.
+- The plugin installs no hooks, so nothing runs on its own.
+- Skill and agent descriptions add about 4,900 tokens to every session. Full skills load only when used.
 - `graphify` needs its own command-line tool.
-- Skills are copies pinned to the commits in [CREDITS.md](CREDITS.md). They do not update themselves.
+- Some general skills still use JavaScript in their examples. The method applies to other languages.
+- Skills are copies and do not update themselves. CREDITS.md records the commit each one came from, where known.
 
-## Contributing
+## Repository layout
 
-Run `python3 scripts/check.py` before opening a pull request. New third-party skills need a clear license and an entry in CREDITS.md.
+```
+skills/<name>/SKILL.md   one folder per skill, with its references and scripts
+agents/<name>.md         one file per agent
+scripts/check.py         checks names, credits, README entries and references
+CREDITS.md               source, license and commit of every borrowed skill
+licenses/                license texts of the original projects
+```
 
-## License
+## Changing something
 
-Original work is MIT. Third-party skills keep their own licenses, listed in [CREDITS.md](CREDITS.md).
+Run the check before you commit:
+
+```bash
+python3 scripts/check.py
+```
+
+A new third-party skill needs a clear license, a row in CREDITS.md and an entry in this README.
+
+## Credits and license
+
+Most of these skills were written by other people. [CREDITS.md](CREDITS.md) names each author, source and license, and lists what was changed. Work original to this repository is under the [MIT License](LICENSE).
